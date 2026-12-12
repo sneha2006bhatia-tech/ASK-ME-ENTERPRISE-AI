@@ -3,13 +3,16 @@ const $=id=>document.getElementById(id);
 // Single-workspace conversation identifier, not an authentication token.
 // Generate a conversation ID with a compatibility fallback.
 function generateConversationId() {
-    if (globalThis.crypto &&
-        typeof globalThis.crypto.randomUUID === 'function') {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
         return globalThis.crypto.randomUUID();
     }
 
-    return 'chat-' + Date.now() + '-' +
-        Math.random().toString(36).substring(2, 15);
+    // UUID v4 fallback for browsers without crypto.randomUUID()
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
 }
 
 // Single-workspace conversation identifier.
